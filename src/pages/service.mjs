@@ -44,6 +44,7 @@ export default function renderService(service) {
   const path = `/${service.slug}`;
 
   const body = html`${pageHero({
+    serviceSlug: service.slug,
     eyebrow: `${hub.name} in Augsburg`,
     h1: service.h1,
     lead: service.lead,
@@ -104,7 +105,7 @@ ${faqSection(service.faq)}
         </div>
       </section>
 
-${ctaBand()}`;
+${ctaBand(service.slug)}`;
 
   return document({
     path,

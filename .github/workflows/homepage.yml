@@ -1,0 +1,36 @@
+name: Homepage appearance and callback
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Capture the current approved homepage
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir "$RUNNER_TEMP/base"
+          git archive "$BASE" | tar -x -C "$RUNNER_TEMP/base"
+          node "$RUNNER_TEMP/base/src/build.mjs"
+          MTS_SCREENSHOT_DIST="$RUNNER_TEMP/base/dist" MTS_SCREENSHOTS="$RUNNER_TEMP/screens" npx playwright test home.spec --update-snapshots
+      - name: Check this change against the approved homepage
+        run: |
+          npm run build
+          MTS_SCREENSHOTS="$RUNNER_TEMP/screens" npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: homepage-differences
+          path: test-results/

@@ -96,7 +96,7 @@ export const hubs = [
       },
     ],
     ogImage: 'og-security',
-    updated: '2026-10-19',
+    updated: '2026-11-30',
   },
   {
     slug: 'gebaeudeservice-augsburg',
@@ -150,7 +150,7 @@ export const hubs = [
       },
     ],
     ogImage: 'og-facility',
-    updated: '2026-10-19',
+    updated: '2026-11-30',
   },
 ];
 

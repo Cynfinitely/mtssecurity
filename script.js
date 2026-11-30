@@ -49,7 +49,7 @@ const translations = {
     'positive-comments': 'Positive Rückmeldungen',
     'call-us': 'Wir rufen Sie an',
     'contact-lead':
-      'Hinterlassen Sie Ihre Nummer – wir melden uns zeitnah bei Ihnen.',
+      'Hinterlassen Sie Ihre Telefonnummer und nennen Sie uns gerne eine passende Rückrufzeit.',
     'name-label': 'Name',
     'phone-label': 'Telefon',
     'message-label': 'Nachricht',
@@ -59,12 +59,16 @@ const translations = {
     send: 'Senden',
     sending: 'Wird gesendet…',
     rights: 'Alle Rechte vorbehalten.',
+    'privacy-note':
+      'Wir verwenden Ihre Angaben zur Bearbeitung Ihrer Rückrufanfrage.',
+    formSuccess: 'Vielen Dank. Ihre Rückrufanfrage wurde versendet.',
+    formInvalid: 'Bitte füllen Sie alle Pflichtfelder aus.',
     imprint: 'Impressum',
     privacy: 'Datenschutz',
     menuOpen: 'Menü öffnen',
     menuClose: 'Menü schließen',
     formError:
-      'Es gab ein Problem beim Senden Ihrer Nachricht. Bitte versuchen Sie es später erneut.',
+      'Es gab ein Problem beim Senden Ihrer Nachricht. Bitte rufen Sie uns unter 0176 413 86 420 an.',
   },
   en: {
     skip: 'Skip to content',
@@ -113,7 +117,8 @@ const translations = {
     'ongoing-projects': 'Ongoing projects',
     'positive-comments': 'Positive reviews',
     'call-us': 'We will call you',
-    'contact-lead': 'Leave your number – we will get back to you shortly.',
+    'contact-lead':
+      'Leave your phone number and, if you like, a convenient time to call.',
     'name-label': 'Name',
     'phone-label': 'Phone',
     'message-label': 'Message',
@@ -123,12 +128,15 @@ const translations = {
     send: 'Send',
     sending: 'Sending…',
     rights: 'All rights reserved.',
+    'privacy-note': 'We use these details to handle your callback request.',
+    formSuccess: 'Thank you. Your callback request has been sent.',
+    formInvalid: 'Please complete all required fields.',
     imprint: 'Legal notice',
     privacy: 'Privacy',
     menuOpen: 'Open menu',
     menuClose: 'Close menu',
     formError:
-      'There was a problem sending your message. Please try again later.',
+      'There was a problem sending your message. Please call us on +49 176 413 86 420.',
   },
 };
 
@@ -227,6 +235,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.querySelector('.contact-form');
   if (!form) return;
 
+  const selected = new URLSearchParams(location.search).get('service');
+  const serviceLink = Array.from(
+    document.querySelectorAll('.service-card h4 a')
+  ).find(link => link.pathname.slice(1) === selected);
+  const messageField = form.elements.namedItem('message');
+  if (serviceLink && messageField && !messageField.value) {
+    messageField.value = serviceLink.textContent.trim() + ' – ';
+  }
+
   const submitBtn = form.querySelector('button[type="submit"]');
   const feedback = form.querySelector('.form-feedback');
 
@@ -258,10 +275,16 @@ document.addEventListener('DOMContentLoaded', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     })
-      .then(response => response.json())
-      .then(result => {
-        showFeedback(Boolean(result.success), result.message);
-        if (result.success) {
+      .then(async response => {
+        const result = await response.json();
+        const success = response.ok && result.success === true;
+        const key = success
+          ? 'formSuccess'
+          : response.status === 400
+            ? 'formInvalid'
+            : 'formError';
+        showFeedback(success, translations[currentLang][key]);
+        if (success) {
           this.reset();
         }
       })

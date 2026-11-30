@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer';
+import { mailTransport } from '../lib/mail.js';
 
 function clean(value, maxLen) {
   if (typeof value !== 'string') return '';
@@ -35,31 +35,25 @@ export default async function handler(req, res) {
     });
   }
 
-  const transporter = nodemailer.createTransport({
-    host: 'smtp.hostinger.com',
-    port: 465,
-    secure: true,
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASSWORD,
-    },
-  });
-
   try {
-    await transporter.sendMail({
+    const delivery = await mailTransport().sendMail({
       from: process.env.EMAIL_USER,
       to: 'info@mts-sicherheit.com',
       subject: 'Neue Kontaktanfrage von der Website',
       text: `Name: ${name}\nTelefon: ${phone}\n\nNachricht:\n${message}\n`,
     });
 
+    if (!delivery.accepted.length) throw new Error('recipient rejected');
     return res.status(200).json({
       success: true,
       message:
         'Vielen Dank für Ihre Nachricht. Wir werden uns in Kürze bei Ihnen melden.',
     });
   } catch (error) {
-    console.error('Email error:', error);
+    console.error('Callback delivery failed', {
+      code: error.code,
+      responseCode: error.responseCode,
+    });
     return res.status(500).json({
       success: false,
       message:

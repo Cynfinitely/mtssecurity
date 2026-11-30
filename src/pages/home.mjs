@@ -19,7 +19,7 @@ const OG_IMAGE = {
 // The first hero photo is the LCP element on mobile; CSS backgrounds are
 // discovered late, so start the download early.
 const PRELOAD = raw(
-  '    <link rel="preload" as="image" href="/images/hero/security-radio.jpg" fetchpriority="high" />\n'
+  '    <link rel="preload" as="image" type="image/avif" href="/images/opt/hero-security-radio-1200.avif" media="(min-width: 601px)" fetchpriority="high" />\n    <link rel="preload" as="image" type="image/avif" href="/images/opt/hero-security-radio-600.avif" media="(max-width: 600px)" fetchpriority="high" />\n'
 );
 
 /**
@@ -345,34 +345,11 @@ ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: [PRELOAD
         </div>
       </section>
 
-      <section class="stats" aria-label="Kennzahlen">
-        <div class="container">
-          <div class="stats-grid">
-            <div class="stat-item">
-              <p class="stat-number">+350</p>
-              <p data-translate="completed-projects">Abgeschlossene Projekte</p>
-            </div>
-            <div class="stat-item">
-              <p class="stat-number">+300</p>
-              <p data-translate="satisfied-customers">Zufriedene Kunden</p>
-            </div>
-            <div class="stat-item">
-              <p class="stat-number">+5</p>
-              <p data-translate="ongoing-projects">Laufende Projekte</p>
-            </div>
-            <div class="stat-item">
-              <p class="stat-number">+100</p>
-              <p data-translate="positive-comments">Positive Rückmeldungen</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section id="contact" class="contact">
         <div class="container">
           <h2 data-translate="call-us">Wir rufen Sie an</h2>
           <p class="contact-lead" data-translate="contact-lead">
-            Hinterlassen Sie Ihre Nummer – wir melden uns zeitnah bei Ihnen.
+            Hinterlassen Sie Ihre Telefonnummer und nennen Sie uns gerne eine passende Rückrufzeit.
           </p>
           <div class="contact-content">
             <form class="contact-form" method="POST" action="/api/send-email">
@@ -423,7 +400,8 @@ ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: [PRELOAD
                   required
                 ></textarea>
               </div>
-              <div class="form-feedback" hidden></div>
+              <p><span data-translate="privacy-note">Wir verwenden Ihre Angaben zur Bearbeitung Ihrer Rückrufanfrage.</span> <a href="/datenschutz" data-translate="privacy">Datenschutz</a></p>
+              <div class="form-feedback" role="status" hidden></div>
               <button type="submit" class="btn" data-translate="send">
                 Senden
               </button>

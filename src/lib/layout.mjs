@@ -154,14 +154,14 @@ export function breadcrumbs(trail) {
 }
 
 /** Call and callback buttons used in page heroes and the closing CTA band. */
-export function ctaButtons() {
+export function ctaButtons(serviceSlug) {
   return html`<div class="cta-buttons">
             <a class="btn" href="${site.phone.href}">Anrufen: ${site.phone.display}</a>
-            <a class="btn btn-outline" href="/#contact">Rückruf anfordern</a>
+            <a class="btn btn-outline" href="${serviceSlug ? `/?service=${encodeURIComponent(serviceSlug)}#contact` : '/#contact'}">Rückruf anfordern</a>
           </div>`;
 }
 
-/** @param {{ eyebrow: string, h1: string, lead: string, trail: { href?: string, label: string }[] }} hero */
+/** @param {{ eyebrow: string, h1: string, lead: string, serviceSlug?: string, trail: { href?: string, label: string }[] }} hero */
 export function pageHero(hero) {
   return html`      <section class="page-hero">
         <div class="container">
@@ -169,7 +169,7 @@ export function pageHero(hero) {
           <p class="eyebrow">${hero.eyebrow}</p>
           <h1>${hero.h1}</h1>
           <p class="page-lead">${hero.lead}</p>
-          ${ctaButtons()}
+          ${ctaButtons(hero.serviceSlug)}
         </div>
       </section>`;
 }
@@ -193,16 +193,15 @@ export function faqSection(items) {
 }
 
 /** Closing call-to-action band with the full NAP block. */
-export function ctaBand() {
+export function ctaBand(serviceSlug) {
   const { address } = site;
   return html`      <section class="cta-band" aria-labelledby="cta-heading">
         <div class="container">
           <h2 id="cta-heading">Sprechen Sie uns an</h2>
           <p>
-            Rufen Sie uns an oder hinterlassen Sie Ihre Nummer – wir melden uns
-            zeitnah und besprechen Ihren Bedarf.
+            Rufen Sie uns an oder nennen Sie uns im Formular Ihre Telefonnummer und eine passende Rückrufzeit.
           </p>
-          ${ctaButtons()}
+          ${ctaButtons(serviceSlug)}
           <address class="cta-address">
             ${site.name} · ${address.street} · ${address.postalCode} ${address.city}<br />
             <a href="${site.phone.href}">${site.phone.display}</a> ·

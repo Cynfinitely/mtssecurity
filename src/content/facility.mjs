@@ -82,7 +82,7 @@ export const facilityServices = [
       'hausmeisterservice-augsburg',
       'baureinigung-augsburg',
     ],
-    updated: '2026-10-19',
+    updated: '2026-11-30',
   },
   {
     slug: 'hausmeisterservice-augsburg',
@@ -158,7 +158,7 @@ export const facilityServices = [
       'winterdienst-gartenpflege-augsburg',
       'objektschutz-augsburg',
     ],
-    updated: '2026-10-19',
+    updated: '2026-11-30',
   },
   {
     slug: 'treppenhausreinigung-augsburg',
@@ -239,7 +239,7 @@ export const facilityServices = [
       'bueroreinigung-augsburg',
       'winterdienst-gartenpflege-augsburg',
     ],
-    updated: '2026-10-19',
+    updated: '2026-11-30',
   },
   {
     slug: 'winterdienst-gartenpflege-augsburg',
@@ -315,7 +315,7 @@ export const facilityServices = [
       'treppenhausreinigung-augsburg',
       'objektschutz-augsburg',
     ],
-    updated: '2026-10-19',
+    updated: '2026-11-30',
   },
   {
     slug: 'baureinigung-augsburg',
@@ -392,6 +392,6 @@ export const facilityServices = [
       'objektschutz-augsburg',
       'hausmeisterservice-augsburg',
     ],
-    updated: '2026-10-19',
+    updated: '2026-11-30',
   },
 ];

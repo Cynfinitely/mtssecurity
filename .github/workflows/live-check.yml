@@ -1,0 +1,22 @@
+name: Production callback check
+on:
+  workflow_dispatch:
+  deployment_status:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions: {}
+jobs:
+  callback:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.ref == 'master') || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the live form and its mail connection
+        env:
+          HEALTH_TOKEN: ${{ secrets.MAIL_HEALTH_TOKEN }}
+        run: |
+          set -eu
+          origin=https://www.mts-sicherheit.com
+          curl -fsS --retry 3 "$origin/" -o "$RUNNER_TEMP/home.html"
+          grep -q 'action="/api/send-email"' "$RUNNER_TEMP/home.html"
+          curl -fsS --retry 3 --max-time 30 -H "Authorization: Bearer $HEALTH_TOKEN" "$origin/api/mail-health" | jq -e '.ready == true'

@@ -32,11 +32,6 @@ ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: pageSche
     <main class="legal-page">
       <div class="container">
         <h1>Datenschutzerklärung</h1>
-        <p class="notice">
-          Diese Erklärung beschreibt den aktuellen, cookiefreien Betrieb der
-          Website. Sie ist kein Ersatz für eine anwaltlich geprüfte Fassung und
-          sollte nach Ergänzung der Firmendaten rechtlich geprüft werden.
-        </p>
         <h2>1. Verantwortlicher</h2>
         <p>
           MTS Security<br />
@@ -58,7 +53,7 @@ ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: pageSche
         <p>
           Wenn Sie das Kontaktformular nutzen, verarbeiten wir Name,
           Telefonnummer und Nachricht, um Ihre Anfrage zu beantworten (Art. 6
-          Abs. 1 lit. b DSGVO). Die Daten werden per E-Mail an uns übermittelt
+          Abs. 1 lit. b DSGVO). Für den Versand an unser Postfach nutzen wir den E-Mail-Dienst von Hostinger. Die Angaben werden per E-Mail an uns übermittelt
           und nicht für andere Zwecke verwendet. Eine Pflicht zur Angabe einer
           E-Mail-Adresse besteht nicht.
         </p>
@@ -82,16 +77,16 @@ ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: pageSche
           <li>Berichtigung unrichtiger Daten</li>
           <li>Löschung, soweit keine Aufbewahrungspflicht entgegensteht</li>
           <li>Einschränkung der Verarbeitung</li>
-          <li>Widerspruch gegen die Verarbeitung</li>
+          <li>Widerspruch nach Art. 21 DSGVO aus Gründen Ihrer besonderen Situation, wenn die Verarbeitung auf berechtigten Interessen beruht</li>
           <li>Datenübertragbarkeit</li>
         </ul>
         <p>
           Außerdem haben Sie das Recht, sich bei einer
-          Datenschutzaufsichtsbehörde zu beschweren, insbesondere bei der für
-          Bayern zuständigen Stelle.
+          Datenschutzaufsichtsbehörde zu beschweren, etwa beim
+          <a href="https://www.lda.bayern.de/de/beschwerde.html">Bayerischen Landesamt für Datenschutzaufsicht (BayLDA)</a>.
         </p>
         <h2>7. Stand</h2>
-        <p>September 2026</p>
+        <p>November 2026</p>
         <p><a href="/">Zurück zur Startseite</a></p>
       </div>
     </main>

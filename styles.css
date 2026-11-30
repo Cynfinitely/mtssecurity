@@ -227,6 +227,10 @@ textarea:focus-visible {
 
 .hero-image-1 {
   background-image: url('images/hero/security-radio.jpg');
+  background-image: image-set(
+    url('/images/opt/hero-security-radio-1200.avif') type('image/avif'),
+    url('/images/hero/security-radio.jpg') type('image/jpeg')
+  );
 }
 
 .hero-image-2 {
@@ -741,6 +745,15 @@ footer {
 
   .service-card {
     max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-image-1 {
+    background-image: image-set(
+      url('/images/opt/hero-security-radio-600.avif') type('image/avif'),
+      url('/images/hero/security-radio.jpg') type('image/jpeg')
+    );
   }
 }
 

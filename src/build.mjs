@@ -41,7 +41,7 @@ const HASHED = {
  * @type {{ file: string, path: string, lastmod: string | null, render: () => { toString(): string } }[]}
  */
 export const PAGES = [
-  { file: 'index.html', path: '/', lastmod: '2026-10-19', render: home },
+  { file: 'index.html', path: '/', lastmod: '2026-11-30', render: home },
   ...hubs.map(hub => ({
     file: `${hub.slug}.html`,
     path: `/${hub.slug}`,
@@ -63,7 +63,7 @@ export const PAGES = [
   {
     file: 'datenschutz.html',
     path: '/datenschutz',
-    lastmod: '2026-10-19',
+    lastmod: '2026-11-30',
     render: datenschutz,
   },
   { file: '404.html', path: '/404', lastmod: null, render: notFound },
