@@ -18,6 +18,22 @@ import impressum from './pages/impressum.mjs';
 import datenschutz from './pages/datenschutz.mjs';
 import notFound from './pages/not-found.mjs';
 
+import { guides } from './content/guides.mjs';
+import {
+  guidePage,
+  guideIndex,
+  careers,
+  englishPage,
+} from './pages/resources.mjs';
+
+function entry(slug, render) {
+  return {
+    file: slug + '.html',
+    path: '/' + slug,
+    lastmod: '2026-12-07',
+    render,
+  };
+}
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DIST = path.join(ROOT, 'dist');
 
@@ -57,15 +73,21 @@ export const PAGES = [
   {
     file: 'impressum.html',
     path: '/impressum',
-    lastmod: '2026-10-19',
+    lastmod: '2026-12-07',
     render: impressum,
   },
   {
     file: 'datenschutz.html',
     path: '/datenschutz',
-    lastmod: '2026-11-30',
+    lastmod: '2026-12-07',
     render: datenschutz,
   },
+  ...[...services, ...hubs].map(item =>
+    entry('en/' + item.slug, () => englishPage(item))
+  ),
+  ...guides.map(guide => entry(guide[0], () => guidePage(guide))),
+  entry('ratgeber', guideIndex),
+  entry('karriere', careers),
   { file: '404.html', path: '/404', lastmod: null, render: notFound },
 ];
 

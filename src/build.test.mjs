@@ -3,14 +3,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { build, DIST, PAGES } from './build.mjs';
+import { hubs } from './content/hubs.mjs';
+import { services } from './content/services.mjs';
 import { site } from './content/site.mjs';
 
 build();
 
 const indexable = PAGES.filter(page => page.lastmod);
 /** Service and hub pages (generated from content data). */
-const generated = indexable.filter(
-  page => !['/', '/impressum', '/datenschutz'].includes(page.path)
+const generated = indexable.filter(page =>
+  [...services, ...hubs].some(item => page.path === '/' + item.slug)
 );
 
 const htmlFiles = fs
@@ -218,3 +220,21 @@ test('every homepage service card links to its page', () => {
   assert.equal(cardLinks.length, 10);
   for (const slug of cardLinks) assert.ok(serviceFiles.includes(slug), slug);
 });
+
+for (const { slug } of [...services, ...hubs]) {
+  test(slug + ' has reciprocal German and English alternatives', () => {
+    for (const file of [slug + '.html', 'en/' + slug + '.html']) {
+      const source = read(file);
+      for (const [language, prefix] of [
+        ['de', '/'],
+        ['en', '/en/'],
+      ]) {
+        assert.ok(
+          source.includes(
+            `hreflang="${language}" href="${site.origin}${prefix}${slug}"`
+          )
+        );
+      }
+    }
+  });
+}

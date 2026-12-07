@@ -1,3 +1,4 @@
+import { alternates } from './resources.mjs';
 import { reasons } from '../content/hubs.mjs';
 import { services } from '../content/services.mjs';
 import { html } from '../lib/html.mjs';
@@ -70,6 +71,7 @@ export default function renderHub(hub) {
         </div>
       </section>
 
+<div class="container"><a href="/en/${hub.slug}" lang="en" hreflang="en">English</a></div>
 ${faqSection(hub.faq)}
 
 ${ctaBand()}`;
@@ -83,7 +85,8 @@ ${ctaBand()}`;
       width: 1200,
       height: 630,
     },
-    head: hubSchema(hub),
+    sticky: true,
+    head: html`${alternates(hub.slug)}${hubSchema(hub)}`,
     body,
   });
 }

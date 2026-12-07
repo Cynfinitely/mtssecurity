@@ -90,7 +90,7 @@ function webPage(page) {
     url,
     name: page.title,
     description: page.description,
-    inLanguage: site.language,
+    inLanguage: page.lang ?? site.language,
     isPartOf: { '@id': WEBSITE_ID },
     about: { '@id': BUSINESS_ID },
   };

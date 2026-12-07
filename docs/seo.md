@@ -36,7 +36,7 @@ No city "doorway" pages (one near-identical page per town). Google treats them a
 ## Add or edit a service page
 
 1. Add or edit the object in `src/content/security.mjs` or `facility.mjs`. Set `updated` to today's date, which becomes the sitemap `lastmod`.
-2. Photo: add the source JPEG under `images/`, list it in `src/tools/optimize-images.sh`, run the script (macOS), and commit the generated `images/opt/` files. Pages without a fitting photo use `image: null`. Never use a photo whose content doesn't match its alt text.
+2. Photo: add the source JPEG under `images/`, run `npm run images` on macOS, Linux or Windows, and commit the generated `images/opt/` files. Pages without a fitting photo use `image: null`. Never use a photo whose content doesn't match its alt text.
 3. If the service should appear on the homepage, that's a visible homepage change. Ask first.
 4. `npm run build && npx serve dist`, check the page, then `npm test`.
 
@@ -84,3 +84,9 @@ These have the biggest effect on local rankings:
    - liability insurance
    - social profiles (`sameAs`)
    - a landline (0821) number, if available
+
+## Language and discovery
+
+The German homepage is the default. English visitors who select a service reach a dedicated English page at `/en/<service-slug>`. Each service and hub has reciprocal language links, a canonical URL and a sitemap entry. Maintain English scope and planning information in `src/content/english.mjs` when the service catalogue changes.
+
+Add industry articles and guides in `src/content/guides.mjs`. The guides index is linked from the subpage footer. Publish vacancies and JobPosting data only when the owner confirms a current opening.

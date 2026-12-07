@@ -140,7 +140,7 @@ const translations = {
   },
 };
 
-let currentLang = 'de';
+let currentLang = document.documentElement.lang === 'en' ? 'en' : 'de';
 
 function switchLanguage(lang) {
   if (!translations[lang]) return;
@@ -166,6 +166,12 @@ function switchLanguage(lang) {
     }
   });
 
+  document
+    .querySelectorAll('.service-card h4 a, .service-category h3 a')
+    .forEach(link => {
+      const slug = link.pathname.split('/').pop();
+      link.href = (lang === 'en' ? '/en/' : '/') + slug;
+    });
   const menuBtn = document.querySelector('.mobile-menu-btn');
   if (menuBtn) {
     const open = menuBtn.getAttribute('aria-expanded') === 'true';
@@ -185,7 +191,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // Only the homepage is bilingual. Service pages are German only and have no
   // language selector, so a saved EN choice must not translate them.
   if (document.querySelector('.language-selector')) {
-    const savedLang = localStorage.getItem('mts-lang') || 'de';
+    const requested = new URLSearchParams(location.search).get('lang');
+    const savedLang =
+      requested === 'en' || requested === 'de'
+        ? requested
+        : localStorage.getItem('mts-lang') || 'de';
     switchLanguage(savedLang);
 
     document.querySelectorAll('.language-selector a').forEach(link => {
@@ -238,7 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const selected = new URLSearchParams(location.search).get('service');
   const serviceLink = Array.from(
     document.querySelectorAll('.service-card h4 a')
-  ).find(link => link.pathname.slice(1) === selected);
+  ).find(link => link.pathname.split('/').pop() === selected);
   const messageField = form.elements.namedItem('message');
   if (serviceLink && messageField && !messageField.value) {
     messageField.value = serviceLink.textContent.trim() + ' – ';
@@ -263,12 +273,9 @@ document.addEventListener('DOMContentLoaded', () => {
     submitBtn.textContent = translations[currentLang].sending;
 
     const formData = new FormData(this);
-    const data = {
-      name: formData.get('name'),
-      phone: formData.get('phone'),
-      message: formData.get('message'),
-      website: formData.get('website'),
-    };
+    const data = Object.fromEntries(formData);
+    data.lang = currentLang;
+    data.source = serviceLink ? serviceLink.pathname : location.pathname;
 
     fetch('/api/send-email', {
       method: 'POST',
@@ -296,4 +303,19 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.textContent = translations[currentLang].send || previousLabel;
       });
   });
+});
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="tel:"], a[href^="mailto:"]');
+  if (!link) return;
+  fetch('/api/lead-event', {
+    method: 'POST',
+    keepalive: true,
+    referrerPolicy: 'no-referrer',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      event: link.protocol === 'tel:' ? 'phone' : 'email',
+      page: location.pathname,
+    }),
+  }).catch(() => {});
 });
