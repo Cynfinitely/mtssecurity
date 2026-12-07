@@ -55,7 +55,7 @@ ${legalHeader()}
         <p>
           Wir zählen Klicks auf Telefon- und E-Mail-Links sowie erfolgreich versendete Anfragen, um zu beurteilen, über welche Seiten Interessenten Kontakt aufnehmen (Art. 6 Abs. 1 lit. f DSGVO). Das Ereignisprotokoll enthält Ereignistyp und Seitenpfad. Es enthält keine Formularinhalte, Besucherkennungen oder URL-Parameter. Die Verarbeitung erfolgt beim Hostinganbieter. Wir setzen dafür keine Cookies. Es wird lediglich die von Ihnen
           gewählte Sprache im lokalen Speicher Ihres Browsers (localStorage)
-          abgelegt. Diese Information verlässt Ihr Gerät nicht.
+          abgelegt. Beim Absenden eines Formulars wird die Sprache für die Rückmeldung an den Server übermittelt.
         </p>
         <h2>5. Speicherdauer</h2>
         <p>
