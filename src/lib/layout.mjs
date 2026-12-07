@@ -39,7 +39,7 @@ export function head(meta) {
     <link rel="canonical" href="${absoluteUrl(meta.path)}" />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale" content="${meta.lang === 'en' ? 'en_GB' : 'de_DE'}" />
     <meta property="og:site_name" content="${site.name}" />
     <meta property="og:url" content="${absoluteUrl(meta.path)}" />
     <meta property="og:title" content="${meta.title}" />
@@ -58,8 +58,16 @@ ${stylesheets.map(
 }
 
 /** @param {string} currentPath */
-function header(currentPath) {
-  const items = NAV.map(
+function header(currentPath, en) {
+  const links = en
+    ? [
+        { href: '/?lang=en', label: 'Home' },
+        { href: '/en/sicherheitsdienst-augsburg', label: 'Security' },
+        { href: '/en/gebaeudeservice-augsburg', label: 'Building services' },
+        { href: '/?lang=en#contact', label: 'Contact' },
+      ]
+    : NAV;
+  const items = links.map(
     item => html`
           <li>
             <a href="${item.href}"${item.href === currentPath ? raw(' aria-current="page"') : ''}>${item.label}</a>
@@ -67,10 +75,10 @@ function header(currentPath) {
   );
   return html`    <header class="navbar">
       <div class="container">
-        <a class="logo" href="/">
+        <a class="logo" href="${en ? '/?lang=en' : '/'}">
           <img
             src="/images/mts-security-logo.png"
-            alt="MTS Security – zur Startseite"
+            alt="${en ? 'MTS Security homepage' : 'MTS Security – zur Startseite'}"
             width="1500"
             height="1080"
           />
@@ -80,7 +88,7 @@ function header(currentPath) {
           type="button"
           aria-expanded="false"
           aria-controls="nav-links"
-          aria-label="Menü öffnen"
+          aria-label="${en ? 'Open menu' : 'Menü öffnen'}"
         >
           <svg class="icon-bars" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -101,16 +109,17 @@ function header(currentPath) {
     </header>`;
 }
 
-function footer() {
+export function footer(en = false) {
   return html`    <footer>
       <div class="container">
         <p>
           &copy; <span id="year">${new Date().getFullYear()}</span> ${site.name}.
-          <span>Alle Rechte vorbehalten.</span>
+          <span>${en ? 'All rights reserved.' : 'Alle Rechte vorbehalten.'}</span>
         </p>
         <p class="footer-links">
-          <a href="/impressum">Impressum</a>
-          <a href="/datenschutz">Datenschutz</a>
+          <a href="/karriere">${en ? 'Careers (DE)' : 'Karriere'}</a> · <a href="/ratgeber">${en ? 'Guides (DE)' : 'Ratgeber'}</a> ·
+          <a href="/impressum">${en ? 'Legal notice (DE)' : 'Impressum'}</a>
+          <a href="/datenschutz">${en ? 'Privacy (DE)' : 'Datenschutz'}</a>
         </p>
       </div>
     </footer>`;
@@ -121,19 +130,21 @@ function footer() {
  * @param {Parameters<typeof head>[0] & { body: unknown }} page
  */
 export function document(page) {
+  const en = page.lang === 'en';
   return html`<!doctype html>
-<html lang="de">
+<html lang="${en ? 'en' : 'de'}">
 ${head(page)}
-  <body class="subpage">
-    <a class="skip-link" href="#main">Zum Inhalt springen</a>
+  <body class="subpage${page.sticky ? ' with-call-bar' : ''}">
+    <a class="skip-link" href="#main">${en ? 'Skip to content' : 'Zum Inhalt springen'}</a>
 
-${header(page.path)}
+${header(page.path, en)}
 
     <main id="main">
 ${page.body}
     </main>
 
-${footer()}
+${footer(en)}
+    ${page.sticky ? html`<a class="mobile-call btn" href="${site.phone.href}">${en ? 'Call MTS Security' : 'MTS Security anrufen'}</a>` : null}
 
     <script src="${asset('script.js')}"></script>
   </body>
@@ -170,6 +181,7 @@ export function pageHero(hero) {
           <h1>${hero.h1}</h1>
           <p class="page-lead">${hero.lead}</p>
           ${ctaButtons(hero.serviceSlug)}
+          ${hero.serviceSlug ? html`<a href="#angebot">Angebot anfragen</a>` : null}
         </div>
       </section>`;
 }
@@ -233,4 +245,15 @@ export function picture(image, sizes) {
                 decoding="async"
               />
             </picture>`;
+}
+
+export function legalHeader() {
+  return html`<header class="navbar">
+      <div class="container">
+        <a class="logo" href="/">
+          <img src="/images/mts-security-logo.png" alt="MTS Security" />
+        </a>
+        <a class="btn" href="/">Zur Startseite</a>
+      </div>
+    </header>`;
 }

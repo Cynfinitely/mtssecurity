@@ -1,5 +1,6 @@
 import { html } from '../lib/html.mjs';
-import { head } from '../lib/layout.mjs';
+import { site } from '../content/site.mjs';
+import { legalHeader, footer, head } from '../lib/layout.mjs';
 import { pageSchema } from '../lib/schema.mjs';
 
 const meta = {
@@ -21,14 +22,7 @@ export default function render() {
 <html lang="de">
 ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: pageSchema(meta) })}
   <body>
-    <header class="navbar">
-      <div class="container">
-        <a class="logo" href="/">
-          <img src="/images/mts-security-logo.png" alt="MTS Security" />
-        </a>
-        <a class="btn" href="/">Zur Startseite</a>
-      </div>
-    </header>
+${legalHeader()}
     <main class="legal-page">
       <div class="container">
         <h1>Impressum</h1>
@@ -40,9 +34,9 @@ ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: pageSche
         </p>
         <h2>Angaben gemäß § 5 DDG</h2>
         <p>
-          MTS Security<br />
-          Siegfried-Aufhäuser Str. 12B<br />
-          86157 Augsburg<br />
+          ${site.name}<br />
+          ${site.address.street}<br />
+          ${site.address.postalCode} ${site.address.city}<br />
           Deutschland
         </p>
         <p>
@@ -51,9 +45,9 @@ ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: pageSche
         </p>
         <h2>Kontakt</h2>
         <p>
-          Telefon: <a href="tel:+4917641386420">0176 413 86 420</a><br />
+          Telefon: <a href="${site.phone.href}">${site.phone.display}</a><br />
           E-Mail:
-          <a href="mailto:info@mts-sicherheit.com">info@mts-sicherheit.com</a>
+          <a href="mailto:${site.email}">${site.email}</a>
         </p>
         <h2>Umsatzsteuer-ID</h2>
         <p>
@@ -67,15 +61,7 @@ ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: pageSche
         </p>
       </div>
     </main>
-    <footer>
-      <div class="container">
-        <p>&copy; 2026 MTS Security. Alle Rechte vorbehalten.</p>
-        <p class="footer-links">
-          <a href="/impressum">Impressum</a>
-          <a href="/datenschutz">Datenschutz</a>
-        </p>
-      </div>
-    </footer>
+${footer()}
   </body>
 </html>
 `;

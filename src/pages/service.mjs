@@ -1,3 +1,5 @@
+import { quoteForm } from './quote.mjs';
+import { alternates } from './resources.mjs';
 import { serviceArea } from '../content/site.mjs';
 import { hubFor } from '../content/hubs.mjs';
 import { serviceBySlug } from '../content/services.mjs';
@@ -92,6 +94,7 @@ ${
         </div>
       </section>
 
+<div class="container"><a href="/en/${service.slug}" lang="en" hreflang="en">English</a></div>
 ${faqSection(service.faq)}
 
       <section class="page-section page-related" aria-labelledby="related-heading">
@@ -105,6 +108,7 @@ ${faqSection(service.faq)}
         </div>
       </section>
 
+${quoteForm(service, service.name)}
 ${ctaBand(service.slug)}`;
 
   return document({
@@ -116,7 +120,8 @@ ${ctaBand(service.slug)}`;
       width: 1200,
       height: 630,
     },
-    head: serviceSchema(service, hub),
+    sticky: true,
+    head: html`${alternates(service.slug)}${serviceSchema(service, hub)}`,
     body,
   });
 }

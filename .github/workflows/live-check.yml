@@ -18,5 +18,8 @@ jobs:
           set -eu
           origin=https://www.mts-sicherheit.com
           curl -fsS --retry 3 "$origin/" -o "$RUNNER_TEMP/home.html"
+          curl -fsS --retry 3 "$origin/objektschutz-augsburg" -o "$RUNNER_TEMP/service.html"
+          grep -q 'id="angebot"' "$RUNNER_TEMP/service.html"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/api/send-email")" = 405
           grep -q 'action="/api/send-email"' "$RUNNER_TEMP/home.html"
           curl -fsS --retry 3 --max-time 30 -H "Authorization: Bearer $HEALTH_TOKEN" "$origin/api/mail-health" | jq -e '.ready == true'

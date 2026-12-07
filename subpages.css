@@ -433,3 +433,49 @@
     text-align: center;
   }
 }
+
+.quote-form label {
+  display: grid;
+  gap: 0.3rem;
+}
+.quote-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+}
+.mobile-call {
+  display: none;
+}
+@media (max-width: 768px) {
+  .with-call-bar {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+  .mobile-call {
+    display: block;
+    position: fixed;
+    z-index: 20;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 0;
+    text-align: center;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+
+.resource-content > * + * {
+  margin-top: 1.15rem;
+}
+.resource-content ul {
+  padding-inline-start: 1.5rem;
+}
+.resource-content li + li {
+  margin-top: 0.5rem;
+}
+.resource-content a,
+.quote-form p a {
+  text-decoration: underline;
+}
+#angebot {
+  scroll-margin-top: var(--header-height);
+}

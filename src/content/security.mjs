@@ -92,7 +92,7 @@ export const securityServices = [
       'empfangsdienst-augsburg',
       'hausmeisterservice-augsburg',
     ],
-    updated: '2026-11-30',
+    updated: '2026-12-07',
   },
   {
     slug: 'veranstaltungsschutz-augsburg',
@@ -177,7 +177,7 @@ export const securityServices = [
       'personenschutz-augsburg',
       'empfangsdienst-augsburg',
     ],
-    updated: '2026-11-30',
+    updated: '2026-12-07',
   },
   {
     slug: 'personenschutz-augsburg',
@@ -252,7 +252,7 @@ export const securityServices = [
       'objektschutz-augsburg',
       'empfangsdienst-augsburg',
     ],
-    updated: '2026-11-30',
+    updated: '2026-12-07',
   },
   {
     slug: 'empfangsdienst-augsburg',
@@ -333,7 +333,7 @@ export const securityServices = [
       'veranstaltungsschutz-augsburg',
       'bueroreinigung-augsburg',
     ],
-    updated: '2026-11-30',
+    updated: '2026-12-07',
   },
   {
     slug: 'sicherheitsdienst-asylunterkuenfte',
@@ -410,6 +410,6 @@ export const securityServices = [
       'empfangsdienst-augsburg',
       'hausmeisterservice-augsburg',
     ],
-    updated: '2026-11-30',
+    updated: '2026-12-07',
   },
 ];
