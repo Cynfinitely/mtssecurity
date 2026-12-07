@@ -116,8 +116,9 @@ export function footer(en = false) {
           &copy; <span id="year">${new Date().getFullYear()}</span> ${site.name}.
           <span>${en ? 'All rights reserved.' : 'Alle Rechte vorbehalten.'}</span>
         </p>
-        <p class="footer-links">
-          <a href="/karriere">${en ? 'Careers (DE)' : 'Karriere'}</a> · <a href="/ratgeber">${en ? 'Guides (DE)' : 'Ratgeber'}</a> ·
+        <p class="footer-links extended-footer-links">
+          <a href="/karriere">${en ? 'Careers (DE)' : 'Karriere'}</a>
+          <a href="/ratgeber">${en ? 'Guides (DE)' : 'Ratgeber'}</a>
           <a href="/impressum">${en ? 'Legal notice (DE)' : 'Impressum'}</a>
           <a href="/datenschutz">${en ? 'Privacy (DE)' : 'Datenschutz'}</a>
         </p>

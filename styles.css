@@ -599,6 +599,10 @@ footer {
   gap: 1.25rem;
 }
 
+.extended-footer-links {
+  flex-wrap: wrap;
+}
+
 .footer-links a {
   color: var(--accent-color);
   text-decoration: none;

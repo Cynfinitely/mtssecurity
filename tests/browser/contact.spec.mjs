@@ -56,3 +56,18 @@ test('English quote includes the service, project details and reply address', as
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('has been sent');
 });
+
+test('service and careers pages fit narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const path of [
+    '/karriere.html',
+    '/ratgeber.html',
+    '/objektschutz-augsburg.html',
+    '/en/veranstaltungsschutz-augsburg.html',
+  ]) {
+    await page.goto(path);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBeLessThanOrEqual(320);
+  }
+});
