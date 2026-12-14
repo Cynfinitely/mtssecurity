@@ -88,3 +88,51 @@ test('HTML submissions receive readable success and failure pages', async () => 
     assert.match(res.body, fail ? /could not send/ : /has been sent/);
   }
 });
+
+test('contact details arrive intact at their limit and are rejected above it', async () => {
+  for (const [field, max] of Object.entries({
+    name: 120,
+    phone: 40,
+    message: 4000,
+    location: 120,
+    object: 120,
+    size: 120,
+    period: 120,
+    email: 254,
+  })) {
+    const value =
+      field === 'email'
+        ? 'a'.repeat(max - 12) + '@example.com'
+        : 'x'.repeat(max);
+    const accepted = await submit({ body: { [field]: value } });
+    assert.equal(accepted.res.code, 200, field);
+    assert.ok(accepted.sent.text.includes(value));
+    const rejected = await submit({ body: { [field]: value + 'x' } });
+    assert.equal(rejected.res.code, 400);
+    assert.equal(rejected.res.body.field, field);
+    assert.equal(rejected.sent, undefined);
+  }
+});
+test('both response formats distinguish quote requests and invalid email', async () => {
+  for (const lang of ['en', 'de']) {
+    for (const accept of ['text/html', 'application/json']) {
+      for (const [body, expected] of [
+        [
+          { service: 'objektschutz-augsburg' },
+          lang === 'en' ? /quote request/ : /Angebotsanfrage/,
+        ],
+        [{}, lang === 'en' ? /callback request/ : /Rückrufanfrage/],
+        [
+          { email: 'invalid-address' },
+          lang === 'en' ? /email address/ : /E-Mail-Adresse/,
+        ],
+      ]) {
+        const { res } = await submit({ body: { ...body, lang }, accept });
+        assert.match(
+          typeof res.body === 'string' ? res.body : res.body.message,
+          expected
+        );
+      }
+    }
+  }
+});

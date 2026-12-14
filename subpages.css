@@ -479,3 +479,43 @@
 #angebot {
   scroll-margin-top: var(--header-height);
 }
+
+.guide-print-contact {
+  display: none;
+}
+@media print {
+  .printable-guide .navbar,
+  .printable-guide footer,
+  .printable-guide .skip-link,
+  .printable-guide .resource-content p:has(a[href^='/']) {
+    display: none;
+  }
+  .printable-guide .page-hero,
+  .printable-guide .page-section {
+    margin: 0;
+    padding: 0 0 1em;
+    background: white;
+    color: black;
+  }
+  .printable-guide .page-lead {
+    color: black;
+  }
+  .printable-guide .container {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+  .printable-guide h1,
+  .printable-guide h2 {
+    break-after: avoid;
+  }
+  .printable-guide .resource-content a[href^='https://']::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
+  }
+  .printable-guide .guide-print-contact {
+    display: block;
+    border-top: 1px solid;
+    padding-top: 0.7em;
+  }
+}

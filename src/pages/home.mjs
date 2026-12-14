@@ -1,3 +1,4 @@
+import { contactFields } from '../content/contact-fields.mjs';
 import { asset } from '../lib/assets.mjs';
 import { html, raw } from '../lib/html.mjs';
 import { head } from '../lib/layout.mjs';
@@ -369,7 +370,7 @@ ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: [PRELOAD
                 <input
                   id="name"
                   type="text"
-                  name="name"
+                  name="name" data-max-length="${contactFields.name.max}"
                   data-translate-placeholder="name"
                   placeholder="Name Nachname"
                   autocomplete="name"
@@ -381,7 +382,7 @@ ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: [PRELOAD
                 <input
                   id="phone"
                   type="tel"
-                  name="phone"
+                  name="phone" data-max-length="${contactFields.phone.max}"
                   data-translate-placeholder="phone"
                   placeholder="Telefonnummer"
                   autocomplete="tel"
@@ -394,7 +395,7 @@ ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: [PRELOAD
                 >
                 <textarea
                   id="message"
-                  name="message"
+                  name="message" data-max-length="${contactFields.message.max}"
                   data-translate-placeholder="message"
                   placeholder="Ihre Nachricht"
                   required

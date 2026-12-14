@@ -54,7 +54,9 @@ test('English quote includes the service, project details and reply address', as
     return route.fulfill({ json: { success: true } });
   });
   await page.getByRole('button', { name: 'Send', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('has been sent');
+  await expect(page.getByRole('status')).toContainText(
+    'quote request has been sent'
+  );
 });
 
 test('service and careers pages fit narrow screens', async ({ page }) => {
@@ -70,4 +72,63 @@ test('service and careers pages fit narrow screens', async ({ page }) => {
       await page.evaluate(() => document.documentElement.scrollWidth)
     ).toBeLessThanOrEqual(320);
   }
+});
+
+test('blocked storage keeps mobile navigation, language and callback usable', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    for (const key of ['getItem', 'setItem'])
+      Storage.prototype[key] = () => {
+        throw new DOMException('Unavailable', 'SecurityError');
+      };
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const menu = page.locator('.mobile-menu-btn');
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await menu.click();
+  await page.locator('[data-lang="en"]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.locator('#name').fill('Example');
+  await page.locator('#phone').fill('000');
+  await page.locator('#message').fill('Test');
+  await page.route('**/api/send-email', route =>
+    route.fulfill({ json: { success: true } })
+  );
+  await page.locator('button[type="submit"]').click();
+  await expect(page.getByRole('status')).toContainText('callback request');
+});
+test('quote draft survives length and reply-address corrections', async ({
+  page,
+}) => {
+  await page.goto('/en/veranstaltungsschutz-augsburg.html');
+  await page.getByLabel('Your name').fill('Example');
+  const phone = page.getByLabel('Phone number');
+  await phone.fill('1'.repeat(41));
+  await page.getByLabel('What do you need?').fill('April event');
+  const button = page.getByRole('button', { name: 'Send', exact: true });
+  await button.click();
+  await expect(phone).toBeFocused();
+  await expect(phone).toHaveValue('1'.repeat(41));
+  await phone.fill('1'.repeat(40));
+  const email = page.getByLabel('Email (optional)');
+  await email.fill('test@example.com');
+  await page.route('**/api/send-email', route =>
+    route.fulfill({
+      status: 400,
+      json: {
+        success: false,
+        message: 'Please check the email address.',
+        field: 'email',
+      },
+    })
+  );
+  await button.click();
+  await expect(page.getByRole('status')).toHaveText(
+    'Please check the email address.'
+  );
+  await expect(email).toBeFocused();
+  await expect(page.getByLabel('What do you need?')).toHaveValue('April event');
 });

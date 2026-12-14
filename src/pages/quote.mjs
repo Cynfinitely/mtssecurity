@@ -1,3 +1,4 @@
+import { contactFields } from '../content/contact-fields.mjs';
 import { html } from '../lib/html.mjs';
 export function quoteForm(service, name, en = false) {
   const fields = [
@@ -17,8 +18,8 @@ export function quoteForm(service, name, en = false) {
  <label>${en ? 'Service' : 'Leistung'}<input value="${name}" readonly /></label>
  <input type="hidden" name="service" value="${service.slug}" /><input type="hidden" name="lang" value="${en ? 'en' : 'de'}" />
  <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
- ${fields.map(([key, label, type = 'text', autocomplete, required]) => html`<label>${label}<input type="${type}" name="${key}" maxlength="${key === 'email' ? 254 : 120}" autocomplete="${autocomplete || 'off'}" ${required ? 'required' : ''} /></label>`)}
- <label>${en ? 'What do you need?' : 'Was benötigen Sie?'}<textarea name="message" maxlength="4000" required></textarea></label>
+ ${fields.map(([key, label, type = 'text', autocomplete, required]) => html`<label>${label}<input type="${type}" name="${key}" data-max-length="${contactFields[key].max}" autocomplete="${autocomplete || 'off'}" ${required ? 'required' : ''} /></label>`)}
+ <label>${en ? 'What do you need?' : 'Was benötigen Sie?'}<textarea name="message" data-max-length="${contactFields.message.max}" required></textarea></label>
  <p>${en ? 'We use these details to answer your request.' : 'Wir verwenden Ihre Angaben zur Bearbeitung Ihrer Anfrage.'} <a href="/datenschutz">${en ? 'Privacy notice (German)' : 'Datenschutz'}</a></p>
  <div role="status" class="form-feedback" hidden></div><button class="btn" type="submit">${en ? 'Send' : 'Senden'}</button></form></div></section>`;
 }

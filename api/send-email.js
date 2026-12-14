@@ -5,17 +5,20 @@ import { services } from '../src/content/services.mjs';
 import { site } from '../src/content/site.mjs';
 import { html } from '../src/lib/html.mjs';
 
-function clean(value, maxLength) {
-  if (typeof value !== 'string') return '';
-  return value
-    .trim()
-    .replace(/[\x00-\x1f<>]/g, ' ')
-    .slice(0, maxLength);
-}
+import { contactFields } from '../src/content/contact-fields.mjs';
+
 const replies = {
+  quote: [
+    'Vielen Dank. Ihre Angebotsanfrage wurde versendet.',
+    'Thank you. Your quote request has been sent.',
+  ],
+  email: [
+    'Bitte prüfen Sie die E-Mail-Adresse.',
+    'Please check the email address.',
+  ],
   ok: [
-    'Vielen Dank. Ihre Anfrage wurde versendet.',
-    'Thank you. Your enquiry has been sent.',
+    'Vielen Dank. Ihre Rückrufanfrage wurde versendet.',
+    'Thank you. Your callback request has been sent.',
   ],
   invalid: [
     'Bitte prüfen Sie Ihre Kontaktdaten und Pflichtfelder.',
@@ -30,9 +33,19 @@ const replies = {
     'We could not send your enquiry. Please call us.',
   ],
 };
-function respond(req, res, status, key) {
+function respond(req, res, status, key, field) {
   const en = req.body?.lang === 'en';
-  const message = replies[key][en ? 1 : 0];
+  const definition = contactFields[field];
+  let message;
+  if (key === 'tooLong') {
+    message = en
+      ? `${definition.en}: please use at most ${definition.max} characters.`
+      : `${definition.de}: Bitte höchstens ${definition.max} Zeichen eingeben.`;
+  } else if (key === 'required') {
+    message = en
+      ? `Please complete the field “${definition.en}”.`
+      : `Bitte füllen Sie das Feld „${definition.de}“ aus.`;
+  } else message = replies[key][en ? 1 : 0];
   res.setHeader('Cache-Control', 'no-store');
   if (req.headers.accept?.includes('text/html')) {
     const body = html`<!doctype html>
@@ -60,7 +73,7 @@ function respond(req, res, status, key) {
       .setHeader('Content-Type', 'text/html; charset=utf-8')
       .end(String(body));
   }
-  return res.status(status).json({ success: status === 200, message });
+  return res.status(status).json({ success: status === 200, message, field });
 }
 export function createHandler(transport = mailTransport) {
   return async function handler(req, res) {
@@ -71,31 +84,36 @@ export function createHandler(transport = mailTransport) {
         .json({ success: false, message: 'Method not allowed' });
     if (!sameSite(req)) return respond(req, res, 403, 'origin');
     const data = req.body || {};
-    if (clean(data.website, 100)) return respond(req, res, 200, 'ok');
-    const name = clean(data.name, 120),
-      phone = clean(data.phone, 40),
-      message = clean(data.message, 4000);
-    const email = typeof data.email === 'string' ? data.email.trim() : '';
     const service = services.find(item => item.slug === data.service);
+    const successKey = service ? 'quote' : 'ok';
+    if (typeof data.website === 'string' && data.website.trim())
+      return respond(req, res, 200, successKey);
+    for (const [field, { max }] of Object.entries(contactFields)) {
+      if (data[field] != null && typeof data[field] !== 'string')
+        return respond(req, res, 400, 'invalid', field);
+      if (data[field]?.length > max)
+        return respond(req, res, 400, 'tooLong', field);
+    }
+    const value = field => (data[field] || '').trim();
+    for (const field of ['name', 'phone', 'message']) {
+      if (!value(field)) return respond(req, res, 400, 'required', field);
+    }
+    const email = value('email');
+    if (data.service && !service) return respond(req, res, 400, 'invalid');
     if (
-      !name ||
-      !phone ||
-      !message ||
-      (data.service && !service) ||
-      (email &&
-        (!/^[^\s@<>,;:()"]+@[^\s@<>,;:()"]+\.[^\s@<>,;:()"]+$/.test(email) ||
-          email.length > 254))
+      email &&
+      !/^[^\s@<>,;:()"]+@[^\s@<>,;:()"]+\.[^\s@<>,;:()"]+$/.test(email)
     )
-      return respond(req, res, 400, 'invalid');
+      return respond(req, res, 400, 'email', 'email');
     const lines = [
-      ['Name', name],
-      ['Telefon', phone],
+      ['Name', value('name')],
+      ['Telefon', value('phone')],
       ['E-Mail', email],
       ['Leistung', service?.name],
-      ['Objektart', clean(data.object, 120)],
-      ['Ort', clean(data.location, 120)],
-      ['Zeitraum', clean(data.period, 120)],
-      ['Größe', clean(data.size, 120)],
+      ['Objektart', value('object')],
+      ['Ort', value('location')],
+      ['Zeitraum', value('period')],
+      ['Größe', value('size')],
     ];
     try {
       const delivery = await transport().sendMail({
@@ -111,7 +129,7 @@ export function createHandler(transport = mailTransport) {
             .map(([label, v]) => label + ': ' + v)
             .join('\n') +
           '\n\n' +
-          message,
+          value('message'),
       });
       if (!delivery.accepted.length) throw new Error('recipient rejected');
     } catch (error) {
@@ -122,7 +140,7 @@ export function createHandler(transport = mailTransport) {
       return respond(req, res, 500, 'error');
     }
     recordLead('sent', data.source || (service ? '/' + service.slug : '/'));
-    return respond(req, res, 200, 'ok');
+    return respond(req, res, 200, successKey);
   };
 }
 export default createHandler();

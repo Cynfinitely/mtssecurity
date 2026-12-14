@@ -61,6 +61,7 @@ const translations = {
     rights: 'Alle Rechte vorbehalten.',
     'privacy-note':
       'Wir verwenden Ihre Angaben zur Bearbeitung Ihrer Rückrufanfrage.',
+    quoteSuccess: 'Vielen Dank. Ihre Angebotsanfrage wurde versendet.',
     formSuccess: 'Vielen Dank. Ihre Rückrufanfrage wurde versendet.',
     formInvalid: 'Bitte füllen Sie alle Pflichtfelder aus.',
     imprint: 'Impressum',
@@ -129,6 +130,7 @@ const translations = {
     sending: 'Sending…',
     rights: 'All rights reserved.',
     'privacy-note': 'We use these details to handle your callback request.',
+    quoteSuccess: 'Thank you. Your quote request has been sent.',
     formSuccess: 'Thank you. Your callback request has been sent.',
     formInvalid: 'Please complete all required fields.',
     imprint: 'Legal notice',
@@ -146,7 +148,11 @@ function switchLanguage(lang) {
   if (!translations[lang]) return;
   currentLang = lang;
   document.documentElement.lang = lang;
-  localStorage.setItem('mts-lang', lang);
+  try {
+    localStorage.setItem('mts-lang', lang);
+  } catch {
+    /* The in-page preference still applies. */
+  }
 
   document.querySelectorAll('.language-selector a').forEach(link => {
     link.classList.toggle('active', link.dataset.lang === lang);
@@ -192,10 +198,18 @@ document.addEventListener('DOMContentLoaded', () => {
   // language selector, so a saved EN choice must not translate them.
   if (document.querySelector('.language-selector')) {
     const requested = new URLSearchParams(location.search).get('lang');
+    let storedLang;
+    try {
+      storedLang = localStorage.getItem('mts-lang');
+    } catch {
+      /* Storage is optional. */
+    }
     const savedLang =
       requested === 'en' || requested === 'de'
         ? requested
-        : localStorage.getItem('mts-lang') || 'de';
+        : storedLang === 'en'
+          ? 'en'
+          : 'de';
     switchLanguage(savedLang);
 
     document.querySelectorAll('.language-selector a').forEach(link => {
@@ -264,10 +278,27 @@ document.addEventListener('DOMContentLoaded', () => {
     feedback.textContent = message;
   }
 
+  form.addEventListener('input', event => {
+    if (event.target.matches('[data-max-length]'))
+      event.target.setCustomValidity('');
+  });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!submitBtn) return;
 
+    for (const input of this.querySelectorAll('[data-max-length]')) {
+      const max = Number(input.dataset.maxLength);
+      if (input.value.length > max) {
+        input.setCustomValidity(
+          currentLang === 'en'
+            ? `Please use at most ${max} characters.`
+            : `Bitte höchstens ${max} Zeichen eingeben.`
+        );
+        input.reportValidity();
+        return;
+      }
+    }
     submitBtn.disabled = true;
     const previousLabel = submitBtn.textContent;
     submitBtn.textContent = translations[currentLang].sending;
@@ -286,11 +317,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const result = await response.json();
         const success = response.ok && result.success === true;
         const key = success
-          ? 'formSuccess'
+          ? data.service
+            ? 'quoteSuccess'
+            : 'formSuccess'
           : response.status === 400
             ? 'formInvalid'
             : 'formError';
-        showFeedback(success, translations[currentLang][key]);
+        const feedbackText =
+          (success || response.status === 400) &&
+          typeof result.message === 'string'
+            ? result.message
+            : translations[currentLang][key];
+        showFeedback(success, feedbackText);
+        if (!success && typeof result.field === 'string')
+          this.elements.namedItem(result.field)?.focus();
         if (success) {
           this.reset();
         }
