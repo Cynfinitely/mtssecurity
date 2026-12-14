@@ -135,7 +135,7 @@ export function document(page) {
   return html`<!doctype html>
 <html lang="${en ? 'en' : 'de'}">
 ${head(page)}
-  <body class="subpage${page.sticky ? ' with-call-bar' : ''}">
+  <body class="subpage${page.sticky ? ' with-call-bar' : ''}${page.printGuide ? ' printable-guide' : ''}">
     <a class="skip-link" href="#main">${en ? 'Skip to content' : 'Zum Inhalt springen'}</a>
 
 ${header(page.path, en)}

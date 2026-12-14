@@ -1,3 +1,4 @@
+import { hubFor } from '../content/hubs.mjs';
 import { guides } from '../content/guides.mjs';
 import { english } from '../content/english.mjs';
 import { site } from '../content/site.mjs';
@@ -17,11 +18,16 @@ function article(path, h1, description, body, options = {}) {
     title: h1 + ' | MTS Security',
     description: options.description ?? description,
     lang: options.lang,
-    ogImage: { url: '/images/opt/og-security.jpg', width: 1200, height: 630 },
+    ogImage: {
+      url: `/images/opt/${options.ogImage ?? 'og-security'}.jpg`,
+      width: 1200,
+      height: 630,
+    },
   };
   return document({
     ...meta,
     sticky: options.sticky,
+    printGuide: options.printGuide,
     head: html`${pageSchema(meta)}${options.extraHead}`,
     body: html`<section class="page-hero"><div class="container"><h1>${h1}</h1><p class="page-lead">${description}</p></div></section><section class="page-section"><article class="container page-intro resource-content">${body}</article></section>${options.after}`,
   });
@@ -35,6 +41,7 @@ export function englishPage(item) {
   return article('/en/' + item.slug, name + ' in Augsburg', lead, body, {
     lang: 'en',
     sticky: true,
+    ogImage: hubFor(item.category).ogImage,
     extraHead: alternates(item.slug),
     after: hub ? null : quoteForm(item, name, true),
   });
@@ -57,7 +64,11 @@ export function guidePage([slug, title, lead, detail, next, related]) {
     html`<h2>Planung vor Ort</h2><p>${detail}</p><h2>Für das Erstgespräch</h2><p>${next}</p>
  ${slug === 'winterdienst-vermieter' ? html`<p><a href="https://aws.augsburg.de/stadtreinigung-winterdienst/winterdienst/private-sicherungspflicht">Stadt Augsburg: Räum- und Streupflicht</a></p>` : null}
  <p><a href="/${related}">Zur passenden Leistung</a></p><p><a href="/ratgeber">Alle Branchen und Ratgeber</a></p>`,
-    { description: guideDescriptions[slug] }
+    {
+      description: guideDescriptions[slug],
+      printGuide: true,
+      after: html`<p class="guide-print-contact">${site.name} · ${site.phone.display} · ${site.email}</p>`,
+    }
   );
 }
 export function guideIndex() {

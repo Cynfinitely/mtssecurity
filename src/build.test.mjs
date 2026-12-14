@@ -238,3 +238,19 @@ for (const { slug } of [...services, ...hubs]) {
     }
   });
 }
+
+test('English service previews use the matching service category image', () => {
+  for (const item of [...services, ...hubs]) {
+    const source = read('en/' + item.slug + '.html');
+    const hub = hubs.find(group => group.category === item.category);
+    assert.equal(
+      meta(source, 'og:image'),
+      site.origin + '/images/opt/' + hub.ogImage + '.jpg'
+    );
+    assert.equal(meta(source, 'og:image:width'), '1200');
+    assert.equal(meta(source, 'og:image:height'), '630');
+    assert.ok(
+      fs.existsSync(path.join(DIST, 'images/opt', hub.ogImage + '.jpg'))
+    );
+  }
+});
