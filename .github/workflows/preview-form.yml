@@ -1,0 +1,57 @@
+name: Verify Vercel form preview
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Open pull request number to check
+        required: true
+        type: number
+permissions:
+  pull-requests: read
+  deployments: read
+  statuses: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      # No checkout. Only this base-branch workflow handles the preview credential.
+      - name: Check the deployment for the current PR head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          PREVIEW_ACCESS: ${{ secrets.MTS_PREVIEW_ACCESS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          sha=$(gh api "$repo/pulls/$PR" --jq 'select(.state=="open")|.head.sha')
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          status() {
+            gh api "$repo/statuses/$sha" -f context=preview-form -f state="$1" -f description="$2" \
+              -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
+          }
+          status pending 'Waiting for the deployed form'
+          trap 'status failure "Preview form check failed"' ERR
+          url=''
+          for attempt in {1..60}; do
+            deployment=$(gh api "$repo/deployments?sha=$sha&environment=Preview" --jq '[.[]|select(.creator.login=="vercel[bot]")][0].id // empty')
+            if [[ -n "$deployment" ]]; then
+              url=$(gh api "$repo/deployments/$deployment/statuses" --jq '[.[]|select(.creator.login=="vercel[bot]")][0]|select(.state=="success")|.environment_url')
+              if [[ -n "$url" ]]; then break; fi
+            fi
+            sleep 8
+          done
+          [[ "$url" =~ ^https://mtssecurity-[a-z0-9]+-cynfinitelys-projects\.vercel\.app$ ]]
+          test -n "$PREVIEW_ACCESS"
+          endpoint="$url/api/send-email"
+          args=(--silent --show-error --max-time 25 -H "x-vercel-protection-bypass: $PREVIEW_ACCESS" -o "$RUNNER_TEMP/response" -w '%{http_code}')
+          code=$(curl "${args[@]}" "$endpoint")
+          test "$code" = 405
+          jq -e '.success == false' "$RUNNER_TEMP/response" >/dev/null
+          code=$(curl "${args[@]}" -H "Origin: $url" -H 'Content-Type: application/json' --data '{}' "$endpoint")
+          test "$code" = 400
+          jq -e '.success == false and (.message | type == "string" and length > 0)' "$RUNNER_TEMP/response" >/dev/null
+          status success 'Preview handler passed GET and validation checks'
