@@ -1,7 +1,8 @@
 name: Verify Vercel form preview
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows: [PR checks]
+    types: [completed]
   workflow_dispatch:
     inputs:
       pr:
@@ -14,6 +15,7 @@ permissions:
   statuses: write
 jobs:
   preview:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -21,13 +23,17 @@ jobs:
       - name: Check the deployment for the current PR head
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          PR: ${{ inputs.pr }}
+          RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
           PREVIEW_ACCESS: ${{ secrets.MTS_PREVIEW_ACCESS }}
         shell: bash
         run: |
           set -euo pipefail
           repo="repos/$GITHUB_REPOSITORY"
-          sha=$(gh api "$repo/pulls/$PR" --jq 'select(.state=="open")|.head.sha')
+          sha="$RUN_HEAD"
+          if [[ -z "$sha" ]]; then
+            sha=$(gh api "$repo/pulls/$PR" --jq 'select(.state=="open")|.head.sha')
+          fi
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
           status() {
             gh api "$repo/statuses/$sha" -f context=preview-form -f state="$1" -f description="$2" \
