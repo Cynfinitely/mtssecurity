@@ -1,3 +1,7 @@
+// Keep the browser pattern and the API in sync. Allow international prefixes
+// and common separators, with 6–17 digits including a possible 00 prefix.
+export const phonePattern = String.raw`(?=(?:[^0-9]*[0-9]){6,17}[^0-9]*$)(?=.*[1-9]) *\+?[0-9 .\/\(\)\-]+`;
+
 export const contactFields = {
   name: { max: 120, de: 'Name', en: 'Name' },
   phone: { max: 40, de: 'Telefonnummer', en: 'Phone number' },

@@ -3,6 +3,8 @@
   "entry": [
     "api/*.js",
     "script.js",
+    "scripts/check-live.mjs",
+    "scripts/lead-report.mjs",
     "src/build.mjs",
     "src/tools/optimize-images.mjs",
     "src/**/*.test.mjs"

@@ -1,3 +1,4 @@
+import { asset } from '../lib/assets.mjs';
 import { html } from '../lib/html.mjs';
 import { site } from '../content/site.mjs';
 import { legalHeader, footer, head } from '../lib/layout.mjs';
@@ -62,6 +63,7 @@ ${legalHeader()}
       </div>
     </main>
 ${footer()}
+    <script src="${asset('script.js')}"></script>
   </body>
 </html>
 `;

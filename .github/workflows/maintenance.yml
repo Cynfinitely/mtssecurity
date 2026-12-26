@@ -1,0 +1,81 @@
+name: Website maintenance
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 5 * * 2'
+    - cron: '23 6 1 * *'
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm run build
+      - name: Production pages, links and assets
+        run: node scripts/check-live.mjs
+      - name: Domain and TLS expiry
+        if: '!cancelled()'
+        run: node scripts/check-live.mjs expiry
+      - name: Dependency audit
+        if: '!cancelled()'
+        run: npm run audit:ci
+  experience:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Mobile performance and accessibility
+        run: |
+          echo '| Page | Performance | Accessibility |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          failed=0
+          for page in / /objektschutz-augsburg /en/veranstaltungsschutz-augsburg; do
+            file="report-${page##*/}.json"
+            npx --yes lighthouse@13.9.1 "https://www.mts-sicherheit.com$page" --chrome-flags="--headless" --only-categories=performance,accessibility --quiet --output=json --output-path="$file"
+            jq -r --arg page "$page" '.categories | "| \($page) | \(.performance.score*100|round) | \(.accessibility.score*100|round) |"' "$file" >> "$GITHUB_STEP_SUMMARY"
+            jq -e '.categories | .performance.score >= 0.7 and .accessibility.score >= 0.9' "$file" || failed=1
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v7
+        if: '!cancelled()'
+        with:
+          name: mobile-reports
+          path: report-*.json
+          retention-days: 40
+  restore:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '23 6 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Restore a source archive and test a clean build
+        run: |
+          git archive --format=tar.gz HEAD > site.tar.gz
+          mkdir "$RUNNER_TEMP/restore"
+          tar xzf site.tar.gz -C "$RUNNER_TEMP/restore"
+          cd "$RUNNER_TEMP/restore"
+          npm ci
+          npm run build
+          npm test
+          if [[ $(date -u +%m) =~ ^(01|07)$ ]]; then
+            echo 'Review legal details, contact information, data retention and provider agreements with management.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tested-site-source
+          path: site.tar.gz
+          retention-days: 60
