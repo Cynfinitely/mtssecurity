@@ -44,8 +44,6 @@ jobs:
         run: node scripts/check-ai-attribution.mjs --git-range "$BASE_SHA..$HEAD_SHA"
 
   quality:
-    # Title/body edits don't change code; skip the expensive job for them.
-    if: github.event.action != 'edited'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

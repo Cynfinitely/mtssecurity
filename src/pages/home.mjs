@@ -1,4 +1,4 @@
-import { contactFields } from '../content/contact-fields.mjs';
+import { contactFields, phonePattern } from '../content/contact-fields.mjs';
 import { asset } from '../lib/assets.mjs';
 import { html, raw } from '../lib/html.mjs';
 import { head } from '../lib/layout.mjs';
@@ -382,7 +382,7 @@ ${head({ ...meta, ogImage: OG_IMAGE, stylesheets: ['styles.css'], head: [PRELOAD
                 <input
                   id="phone"
                   type="tel"
-                  name="phone" data-max-length="${contactFields.phone.max}"
+                  name="phone" pattern="${phonePattern}" data-max-length="${contactFields.phone.max}"
                   data-translate-placeholder="phone"
                   placeholder="Telefonnummer"
                   autocomplete="tel"

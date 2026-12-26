@@ -82,9 +82,10 @@ export const PAGES = [
     lastmod: '2026-12-07',
     render: datenschutz,
   },
-  ...[...services, ...hubs].map(item =>
-    entry('en/' + item.slug, () => englishPage(item))
-  ),
+  ...[...services, ...hubs].map(item => ({
+    ...entry('en/' + item.slug, () => englishPage(item)),
+    lastmod: '2026-12-26',
+  })),
   ...guides.map(guide => entry(guide[0], () => guidePage(guide))),
   entry('ratgeber', guideIndex),
   entry('karriere', careers),

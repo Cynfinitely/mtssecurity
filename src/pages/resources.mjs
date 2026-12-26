@@ -1,6 +1,6 @@
 import { hubFor } from '../content/hubs.mjs';
 import { guides } from '../content/guides.mjs';
-import { english } from '../content/english.mjs';
+import { english, planning } from '../content/english.mjs';
 import { site } from '../content/site.mjs';
 import { services } from '../content/services.mjs';
 import { html } from '../lib/html.mjs';
@@ -34,9 +34,11 @@ function article(path, h1, description, body, options = {}) {
 }
 export function englishPage(item) {
   const [name, lead, detail] = english[item.slug];
+  const [question, answer, handover] = planning[item.slug];
   const hub = !('tasks' in item);
-  const body = html`<p><a href="/${item.slug}" lang="de" hreflang="de">Deutsch</a></p><p>${detail}</p>
- ${hub ? html`<ul>${services.filter(s => s.category === item.category).map(s => html`<li><a href="/en/${s.slug}">${english[s.slug][0]}</a></li>`)}</ul>` : html`<a href="#angebot">Request a quote for ${name.toLowerCase()}</a>`}
+  const body = html`<p><a href="/${item.slug}" lang="de" hreflang="de">Deutsch</a></p><h2>Preparing your enquiry</h2><p>${detail}</p>
+ <h2>${question}</h2><p>${answer}</p><p><strong>Before work starts</strong> — ${handover}</p>
+ ${hub ? html`<ul>${services.filter(s => s.category === item.category).map(s => html`<li><a href="/en/${s.slug}">${english[s.slug][0]}</a> — ${english[s.slug][1]}</li>`)}</ul>` : html`<a href="#angebot">Request a quote for ${name.toLowerCase()}</a>`}
  <p><a href="${site.phone.href}">Call MTS Security on ${site.phone.display}</a></p>`;
   return article('/en/' + item.slug, name + ' in Augsburg', lead, body, {
     lang: 'en',

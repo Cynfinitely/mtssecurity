@@ -194,8 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  // Only the homepage is bilingual. Service pages are German only and have no
-  // language selector, so a saved EN choice must not translate them.
+  // Service pages have separate language URLs.
   if (document.querySelector('.language-selector')) {
     const requested = new URLSearchParams(location.search).get('lang');
     let storedLang;
@@ -216,6 +215,9 @@ document.addEventListener('DOMContentLoaded', () => {
       link.addEventListener('click', e => {
         e.preventDefault();
         switchLanguage(link.dataset.lang);
+        const url = new URL(location.href);
+        url.searchParams.set('lang', currentLang);
+        history.replaceState(history.state, '', url);
       });
     });
   }
@@ -239,7 +241,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (mobileMenuBtn && navLinks) {
     mobileMenuBtn.addEventListener('click', e => {
       e.stopPropagation();
-      setMenuOpen(!navLinks.classList.contains('active'));
+      const opening = !navLinks.classList.contains('active');
+      setMenuOpen(opening);
+      if (opening) navLinks.querySelector('a')?.focus({ preventScroll: true });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && navLinks.classList.contains('active')) {
+        setMenuOpen(false);
+        mobileMenuBtn.focus();
+      }
     });
 
     document.addEventListener('click', e => {
@@ -278,14 +288,29 @@ document.addEventListener('DOMContentLoaded', () => {
     feedback.textContent = message;
   }
 
+  // Warn on accidental navigation without storing any personal details.
+  function warnBeforeLeaving(event) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+  const phone = form.elements.namedItem('phone');
+  phone?.addEventListener('invalid', () => {
+    if (phone.validity.patternMismatch)
+      phone.setCustomValidity(
+        currentLang === 'en'
+          ? 'Please enter a phone number with 6 to 17 digits.'
+          : 'Bitte eine Telefonnummer mit 6 bis 17 Ziffern eingeben.'
+      );
+  });
   form.addEventListener('input', event => {
+    window.addEventListener('beforeunload', warnBeforeLeaving);
     if (event.target.matches('[data-max-length]'))
       event.target.setCustomValidity('');
   });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!submitBtn) return;
+    if (!submitBtn || submitBtn.disabled) return;
 
     for (const input of this.querySelectorAll('[data-max-length]')) {
       const max = Number(input.dataset.maxLength);
@@ -308,7 +333,10 @@ document.addEventListener('DOMContentLoaded', () => {
     data.lang = currentLang;
     data.source = serviceLink ? serviceLink.pathname : location.pathname;
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 35000);
     fetch('/api/send-email', {
+      signal: controller.signal,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
@@ -332,13 +360,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!success && typeof result.field === 'string')
           this.elements.namedItem(result.field)?.focus();
         if (success) {
+          window.removeEventListener('beforeunload', warnBeforeLeaving);
           this.reset();
         }
       })
       .catch(() => {
-        showFeedback(false, translations[currentLang].formError);
+        showFeedback(
+          false,
+          controller.signal.aborted
+            ? currentLang === 'en'
+              ? 'Delivery is unconfirmed. Please call +49 176 413 86 420 before resending.'
+              : 'Versand unbestätigt. Bitte vor erneutem Senden unter 0176 413 86 420 anrufen.'
+            : translations[currentLang].formError
+        );
       })
       .finally(() => {
+        clearTimeout(timeout);
         submitBtn.disabled = false;
         submitBtn.textContent = translations[currentLang].send || previousLabel;
       });

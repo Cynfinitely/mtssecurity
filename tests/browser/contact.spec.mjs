@@ -11,7 +11,7 @@ test('service callback preserves the enquiry on failure and confirms delivery in
     .innerText();
   await expect(message).toHaveValue(service + ' – ');
   await page.locator('#name').fill('Sample');
-  await page.locator('#phone').fill('000000');
+  await page.locator('#phone').fill('+49 (821) 123456');
   await message.fill(service + ' – Please call.');
   for (const status of [500, 400, 200]) {
     await page.route(
@@ -40,7 +40,7 @@ test('English quote includes the service, project details and reply address', as
 }) => {
   await page.goto('/en/veranstaltungsschutz-augsburg.html');
   await page.getByLabel('Your name').fill('Example');
-  await page.getByLabel('Phone number').fill('000');
+  await page.getByLabel('Phone number').fill('+49 (821) 123456');
   await page.getByLabel('Email (optional)').fill('test@example.com');
   await page.getByLabel('Location').fill('Augsburg');
   await page.getByLabel('What do you need?').fill('Event in April');
@@ -92,7 +92,7 @@ test('blocked storage keeps mobile navigation, language and callback usable', as
   await page.locator('[data-lang="en"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.locator('#name').fill('Example');
-  await page.locator('#phone').fill('000');
+  await page.locator('#phone').fill('+49 (821) 123456');
   await page.locator('#message').fill('Test');
   await page.route('**/api/send-email', route =>
     route.fulfill({ json: { success: true } })
@@ -112,7 +112,7 @@ test('quote draft survives length and reply-address corrections', async ({
   await button.click();
   await expect(phone).toBeFocused();
   await expect(phone).toHaveValue('1'.repeat(41));
-  await phone.fill('1'.repeat(40));
+  await phone.fill('+49 (821) 123456');
   const email = page.getByLabel('Email (optional)');
   await email.fill('test@example.com');
   await page.route('**/api/send-email', route =>
@@ -131,4 +131,38 @@ test('quote draft survives length and reply-address corrections', async ({
   );
   await expect(email).toBeFocused();
   await expect(page.getByLabel('What do you need?')).toHaveValue('April event');
+});
+test('language survives refresh and Escape returns focus', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/?lang=en&service=objektschutz-augsburg#contact');
+  await page.locator('[data-lang="de"]').click();
+  await expect(page).toHaveURL(/lang=de&service=objektschutz-augsburg#contact/);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  const menu = page.locator('.mobile-menu-btn');
+  await menu.click();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+});
+test('invalid phone and uncertain delivery keep the draft', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto('/?lang=en');
+  await page.locator('#name').fill('Example');
+  await page.locator('#message').fill('Call back');
+  const phone = page.locator('#phone');
+  await phone.fill('000000');
+  const send = page.locator('button[type="submit"]');
+  await send.click();
+  await expect(phone).toBeFocused();
+  await phone.fill('+49 821 123456');
+  await page.route('**/api/send-email', () => {});
+  await send.click();
+  await expect(send).toBeDisabled();
+  await page.clock.fastForward(36000);
+  await expect(page.getByRole('status')).toContainText('unconfirmed');
+  await expect(send).toBeEnabled();
+  await expect(page.locator('#message')).toHaveValue('Call back');
 });

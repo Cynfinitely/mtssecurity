@@ -62,3 +62,67 @@ export const english = {
     'Choose a service below and tell us about the building, the areas involved and your preferred dates.',
   ],
 };
+
+// Planning questions, without assumptions about staffing or availability.
+export const planning = {
+  'objektschutz-augsburg': [
+    'Do all areas need the same patrol schedule?',
+    'Separate public entrances from restricted areas. For each area, note when staff leave, when deliveries arrive and which doors need a closing check.',
+    'Which findings need an immediate call and which can wait for the next handover?',
+  ],
+  'veranstaltungsschutz-augsburg': [
+    'How should I estimate the busiest periods?',
+    'Use the programme to mark likely queues at opening time, between sessions and at closing. Include any overlap between arriving and departing groups.',
+    'Where should guests with ticket problems go so that the entrance stays clear?',
+  ],
+  'empfangsdienst-augsburg': [
+    'How should we handle unexpected visitors?',
+    'List who can approve an unplanned visit and where the guest can wait. Set out a separate procedure for couriers and contractors.',
+    'Who takes over outstanding visitor passes and deliveries when reception closes?',
+  ],
+  'personenschutz-augsburg': [
+    'What can I leave out of the form?',
+    'Keep names, addresses, exact routes and travel documents out of the initial enquiry. A general area, approximate duration and contact number are enough to begin a discussion.',
+    'Who is authorised to communicate schedule changes privately?',
+  ],
+  'sicherheitsdienst-asylunterkuenfte': [
+    'How can security and resident support work together?',
+    'Distinguish access questions from requests for social support. Agree who deals with each type of enquiry and where a private conversation can take place.',
+    'How will shift changes be communicated without disclosing resident details?',
+  ],
+  'bueroreinigung-augsburg': [
+    'Does every room need cleaning on the same schedule?',
+    'Group rooms by use. Compare a busy reception area and washrooms with meeting rooms that are only booked occasionally. Note days when the building is empty.',
+    'Which desks, documents and equipment should remain untouched?',
+  ],
+  'hausmeisterservice-augsburg': [
+    'How can we avoid gaps between inspections and repairs?',
+    'For each type of fault, identify who records it, who can approve a repair and who checks that the issue has been resolved.',
+    'Which tasks already belong to a specialist contractor?',
+  ],
+  'treppenhausreinigung-augsburg': [
+    'What counts as a shared area?',
+    'Walk the route from the front door to the top floor. List lifts, basement corridors, glass panels and handrails separately so the quote covers the intended surfaces.',
+    'Which entrances collect extra dirt during wet weather?',
+  ],
+  'winterdienst-gartenpflege-augsburg': [
+    'How do I describe the outdoor work?',
+    'Separate winter access routes from planted areas. Give approximate path widths, the number of steps and the location of sloping sections. List lawn and hedge work separately.',
+    'Which routes must remain accessible while work is under way?',
+  ],
+  'baureinigung-augsburg': [
+    'When should the final clean take place?',
+    'Identify rooms where dusty work has finished and rooms still in use by contractors. A staged handover may need a separate cleaning date for each area.',
+    'Which new surfaces have special care instructions from the manufacturer?',
+  ],
+  'sicherheitsdienst-augsburg': [
+    'Which security service should I choose?',
+    'Start with what needs protection. For buildings and grounds, look at property security. For visitor registration, choose reception. For crowds and ticket checks, start with event security.',
+    'If several teams share an entrance, who will coordinate access?',
+  ],
+  'gebaeudeservice-augsburg': [
+    'How do I compare building service quotes?',
+    'Use the same list of rooms, surfaces and visit frequencies for each quote. Separate recurring upkeep from seasonal tasks and one-off work before handover.',
+    'Who will confirm that each area is ready for work?',
+  ],
+};

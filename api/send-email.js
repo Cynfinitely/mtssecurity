@@ -1,13 +1,18 @@
-import { mailTransport } from '../lib/mail.js';
+import { mailTransport, deliver } from '../lib/mail.js';
 import { sameSite } from '../lib/contact-origin.js';
 import { recordLead } from '../lib/lead-events.js';
 import { services } from '../src/content/services.mjs';
 import { site } from '../src/content/site.mjs';
 import { html } from '../src/lib/html.mjs';
 
-import { contactFields } from '../src/content/contact-fields.mjs';
+import { contactFields, phonePattern } from '../src/content/contact-fields.mjs';
 
+const validPhone = new RegExp('^' + phonePattern + '$', 'v');
 const replies = {
+  phone: [
+    'Bitte prüfen Sie die Telefonnummer.',
+    'Please check the phone number.',
+  ],
   quote: [
     'Vielen Dank. Ihre Angebotsanfrage wurde versendet.',
     'Thank you. Your quote request has been sent.',
@@ -61,7 +66,7 @@ function respond(req, res, status, key, field) {
             <h1>${message}</h1>
             <p><a href="${site.phone.href}">${site.phone.display}</a></p>
             <p>
-              <a href="/#contact"
+              <a href="${en ? '/?lang=en#contact' : '/#contact'}"
                 >${en ? 'Back to the website' : 'Zurück zur Website'}</a
               >
             </p>
@@ -98,6 +103,8 @@ export function createHandler(transport = mailTransport) {
     for (const field of ['name', 'phone', 'message']) {
       if (!value(field)) return respond(req, res, 400, 'required', field);
     }
+    if (!validPhone.test(value('phone')))
+      return respond(req, res, 400, 'phone', 'phone');
     const email = value('email');
     if (data.service && !service) return respond(req, res, 400, 'invalid');
     if (
@@ -116,7 +123,7 @@ export function createHandler(transport = mailTransport) {
       ['Größe', value('size')],
     ];
     try {
-      const delivery = await transport().sendMail({
+      const delivery = await deliver(transport, {
         from: process.env.EMAIL_USER,
         to: site.email,
         ...(email && { replyTo: email }),
@@ -139,7 +146,11 @@ export function createHandler(transport = mailTransport) {
       });
       return respond(req, res, 500, 'error');
     }
-    recordLead('sent', data.source || (service ? '/' + service.slug : '/'));
+    recordLead(
+      'sent',
+      data.source ||
+        (service ? (data.lang === 'en' ? '/en/' : '/') + service.slug : '/')
+    );
     return respond(req, res, 200, successKey);
   };
 }

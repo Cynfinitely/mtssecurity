@@ -36,7 +36,12 @@ async function submit({
     {
       method: 'POST',
       headers: { origin, accept },
-      body: { name: 'Example', phone: '000', message: 'Test', ...body },
+      body: {
+        name: 'Example',
+        phone: '+49 (821) 123456',
+        message: 'Test',
+        ...body,
+      },
     },
     res
   );
@@ -103,7 +108,9 @@ test('contact details arrive intact at their limit and are rejected above it', a
     const value =
       field === 'email'
         ? 'a'.repeat(max - 12) + '@example.com'
-        : 'x'.repeat(max);
+        : field === 'phone'
+          ? '0821' + ' '.repeat(30) + '123456'
+          : 'x'.repeat(max);
     const accepted = await submit({ body: { [field]: value } });
     assert.equal(accepted.res.code, 200, field);
     assert.ok(accepted.sent.text.includes(value));
@@ -134,5 +141,48 @@ test('both response formats distinguish quote requests and invalid email', async
         );
       }
     }
+  }
+});
+test('phone numbers allow international formatting and reject unusable values', async () => {
+  for (const phone of [
+    '000000',
+    '123',
+    'not a number',
+    '123456789012345678',
+    '123+456',
+  ]) {
+    const { res, sent } = await submit({ body: { phone } });
+    assert.equal(res.code, 400);
+    assert.equal(res.body.field, 'phone');
+    assert.equal(sent, undefined);
+  }
+  for (const phone of [
+    '0049 821/123-456',
+    '+44 (20) 1234 5678',
+    '0821 123456',
+  ]) {
+    assert.equal((await submit({ body: { phone } })).res.code, 200);
+  }
+});
+
+test('retry once before connection, never after possible delivery', async () => {
+  const { deliver } = await import('../lib/mail.js');
+  for (const command of ['CONN', 'DATA']) {
+    let attempts = 0;
+    const send = () =>
+      deliver(
+        () => ({
+          async sendMail() {
+            attempts++;
+            throw Object.assign(new Error('timeout'), {
+              command,
+              code: 'ETIMEDOUT',
+            });
+          },
+        }),
+        {}
+      );
+    await assert.rejects(send, /timeout/);
+    assert.equal(attempts, command === 'CONN' ? 2 : 1);
   }
 });
